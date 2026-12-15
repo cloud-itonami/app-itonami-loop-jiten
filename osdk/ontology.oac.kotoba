@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-loop-jiten
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.loopjitenorchestrator.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-loop-jiten")
+  (:iri-base "https://itonami.cloud/ns/loop-jiten-orchestrator#")
+
+  (class :loop-jiten-orchestrator/WorkspaceEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:loop-jiten-orchestrator/DomainGovernedArtifact])
+    (:primary-key :loop-jiten-orchestrator/entityId)
+    (:required [:loop-jiten-orchestrator/entityId :loop-jiten-orchestrator/entryTitle :loop-jiten-orchestrator/sourcePath :loop-jiten-orchestrator/pinnedCommit :loop-jiten-orchestrator/ingestTimestamp :loop-jiten-orchestrator/isAdmissible])
+    (:invariant "No objectType in this ontology may recompute admissibility, link semantics, or any statistic owned by jiten.")
+    (:meaning "Enforces the separation between loop-jiten (order and evidence) and jiten (scoring truth, admissibility, link semantics)."))
+
+  (class :loop-jiten-orchestrator/CycleRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:loop-jiten-orchestrator/DomainGovernedArtifact])
+    (:primary-key :loop-jiten-orchestrator/entityId)
+    (:required [:loop-jiten-orchestrator/entityId :loop-jiten-orchestrator/cycleTimestamp :loop-jiten-orchestrator/entriesProcessed :loop-jiten-orchestrator/cycleStatus :loop-jiten-orchestrator/evidenceCount])
+    (:invariant "Every LedgerStatement must have a retrievalDate that is monotonically non-decreasing within its sourceEntry's producedStatements.")
+    (:meaning "Guarantees that ledger statements are never modified or deleted once written."))
+
+  (class :loop-jiten-orchestrator/LedgerStatement
+    (:extends [:kotoba/Resource])
+    (:implements [:loop-jiten-orchestrator/DomainGovernedArtifact])
+    (:primary-key :loop-jiten-orchestrator/entityId)
+    (:required [:loop-jiten-orchestrator/entityId :loop-jiten-orchestrator/statementText :loop-jiten-orchestrator/derivedFrom :loop-jiten-orchestrator/retrievalDate :loop-jiten-orchestrator/isDocumented :loop-jiten-orchestrator/hasRedLink])
+    (:invariant "RenderedSite.isDerived must always be true; no action may set it to false.")
+    (:meaning "Marks RenderedSite as a derived artifact that must be regenerated, never hand-edited."))
+
+  (class :loop-jiten-orchestrator/SourceRepository
+    (:extends [:kotoba/Resource])
+    (:implements [:loop-jiten-orchestrator/DomainGovernedArtifact])
+    (:primary-key :loop-jiten-orchestrator/entityId)
+    (:required [:loop-jiten-orchestrator/entityId :loop-jiten-orchestrator/repoSlug :loop-jiten-orchestrator/isPublic :loop-jiten-orchestrator/defaultBranch :loop-jiten-orchestrator/lastRetrieved])
+    (:invariant "Every LedgerStatement.derivedFrom must resolve to either a SourceRepository or a WorkspaceEntry.sourcePath.")
+    (:meaning "Ensures every ledger statement traces back to a mechanically readable source record."))
+
+  (class :loop-jiten-orchestrator/RenderedSite
+    (:extends [:kotoba/Resource])
+    (:implements [:loop-jiten-orchestrator/DomainGovernedArtifact])
+    (:primary-key :loop-jiten-orchestrator/entityId)
+    (:required [:loop-jiten-orchestrator/entityId :loop-jiten-orchestrator/buildTimestamp :loop-jiten-orchestrator/outputDirectory :loop-jiten-orchestrator/pageCount :loop-jiten-orchestrator/isDerived])
+    (:invariant "CycleRecord.cycleTimestamp values must be strictly increasing across all CycleRecords linked to the same WorkspaceEntry.")
+    (:meaning "Maintains the sequential ordering guarantee of loop-jiten cycles."))
+
+  (relation :loop-jiten-orchestrator/cycleProcessedEntries
+    (:from :loop-jiten-orchestrator/CycleRecord)
+    (:to :loop-jiten-orchestrator/WorkspaceEntry)
+    (:foreign-key :loop-jiten-orchestrator/entityId))
+
+  (relation :loop-jiten-orchestrator/entryProducedStatements
+    (:from :loop-jiten-orchestrator/WorkspaceEntry)
+    (:to :loop-jiten-orchestrator/LedgerStatement)
+    (:foreign-key :loop-jiten-orchestrator/entityId))
+
+  (relation :loop-jiten-orchestrator/entrySourcedFromRepo
+    (:from :loop-jiten-orchestrator/WorkspaceEntry)
+    (:to :loop-jiten-orchestrator/SourceRepository)
+    (:foreign-key :loop-jiten-orchestrator/entityId))
+
+  (relation :loop-jiten-orchestrator/cycleTriggeredRender
+    (:from :loop-jiten-orchestrator/CycleRecord)
+    (:to :loop-jiten-orchestrator/RenderedSite)
+    (:foreign-key :loop-jiten-orchestrator/entityId))
+
+  (relation :loop-jiten-orchestrator/repoHostedEntries
+    (:from :loop-jiten-orchestrator/SourceRepository)
+    (:to :loop-jiten-orchestrator/WorkspaceEntry)
+    (:foreign-key :loop-jiten-orchestrator/entityId))
+
+  (action :loop-jiten-orchestrator/ingest-workspace-entry
+    (:target :loop-jiten-orchestrator/WorkspaceEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Ingest a new sourced encyclopedia entry into the corpus, pinning it to a specific commit and recording the ingest timestamp."))
+
+  (action :loop-jiten-orchestrator/run-orchestration-cycle
+    (:target :loop-jiten-orchestrator/CycleRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate a new loop-jiten cycle that processes workspace entries in order and produces evidence statements."))
+
+  (action :loop-jiten-orchestrator/append-ledger-statement
+    (:target :loop-jiten-orchestrator/LedgerStatement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append a new mechanically derived evidence statement to the append-only ledger."))
+
+  (action :loop-jiten-orchestrator/refresh-source-metadata
+    (:target :loop-jiten-orchestrator/SourceRepository)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Retrieve updated metadata for a source repository from the GitHub API, updating public/private status and default branch."))
+
+  (action :loop-jiten-orchestrator/render-site-artifact
+    (:target :loop-jiten-orchestrator/RenderedSite)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger the render_site script to generate a new static site build from the current corpus state."))
+
+)
