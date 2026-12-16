@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace appendLedgerStatement {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    derivedFrom: {
-      displayName: 'DerivedFrom';
+    derivedFromCommit: {
+      displayName: 'DerivedFromCommit';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,23 +53,29 @@ export namespace appendLedgerStatement {
       nullable: false;
       type: 'string';
     };
-    hasRedLink: {
-      displayName: 'HasRedLink';
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    isDocumented: {
-      displayName: 'IsDocumented';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    retrievalDate: {
-      displayName: 'RetrievalDate';
+    recordedAt: {
+      displayName: 'RecordedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     statementText: {
       displayName: 'StatementText';
@@ -86,12 +98,14 @@ export namespace appendLedgerStatement {
   };
 
   /**
-   * Append a new mechanically derived evidence statement to the append-only ledger.
+   * Appends a new evidence statement to the append-only ledger, recording what a cycle actually observed.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly derivedFrom: ActionParam.PrimitiveType<'string'>;
+    readonly derivedFromCommit: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,11 +115,13 @@ export namespace appendLedgerStatement {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasRedLink?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isDocumented?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly retrievalDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly recordedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly statementText: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +133,7 @@ export namespace appendLedgerStatement {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Append a new mechanically derived evidence statement to the append-only ledger.
+     * Appends a new evidence statement to the append-only ledger, recording what a cycle actually observed.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: appendLedgerStatement.Params,
@@ -132,21 +148,23 @@ export namespace appendLedgerStatement {
 }
 
 /**
- * Append a new mechanically derived evidence statement to the append-only ledger.
+ * Appends a new evidence statement to the append-only ledger, recording what a cycle actually observed.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} derivedFrom
+ * @param {ActionParam.PrimitiveType<"string">} derivedFromCommit
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [hasRedLink]
- * @param {ActionParam.PrimitiveType<"boolean">} [isDocumented]
- * @param {ActionParam.PrimitiveType<"timestamp">} retrievalDate
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} recordedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} statementText
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +172,7 @@ export namespace appendLedgerStatement {
 export interface appendLedgerStatement extends ActionDefinition<appendLedgerStatement.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'appendLedgerStatement';
-    description: 'Append a new mechanically derived evidence statement to the append-only ledger.';
+    description: 'Appends a new evidence statement to the append-only ledger, recording what a cycle actually observed.';
     displayName: 'Append Ledger Statement';
     modifiedEntities: {
       LedgerStatement: {

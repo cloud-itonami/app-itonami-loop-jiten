@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace refreshSourceMetadata {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    defaultBranch: {
-      displayName: 'DefaultBranch';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,22 +47,46 @@ export namespace refreshSourceMetadata {
       nullable: false;
       type: 'string';
     };
+    ingestedAt: {
+      displayName: 'IngestedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     isPublic: {
       displayName: 'IsPublic';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    lastRetrieved: {
-      displayName: 'LastRetrieved';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    repoSlug: {
-      displayName: 'RepoSlug';
+    pinnedCommit: {
+      displayName: 'PinnedCommit';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryPath: {
+      displayName: 'RepositoryPath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    sourceLabel: {
+      displayName: 'SourceLabel';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,12 +104,12 @@ export namespace refreshSourceMetadata {
   };
 
   /**
-   * Retrieve updated metadata for a source repository from the GitHub API, updating public/private status and default branch.
+   * Re-reads the source repository at its pinned commit and updates metadata fields to reflect current state.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly defaultBranch: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,11 +119,19 @@ export namespace refreshSourceMetadata {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ingestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly isPublic: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastRetrieved?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly repoSlug: ActionParam.PrimitiveType<'string'>;
+    readonly pinnedCommit: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryPath: ActionParam.PrimitiveType<'string'>;
+
+    readonly sourceLabel?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace refreshSourceMetadata {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Retrieve updated metadata for a source repository from the GitHub API, updating public/private status and default branch.
+     * Re-reads the source repository at its pinned commit and updates metadata fields to reflect current state.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: refreshSourceMetadata.Params,
@@ -124,28 +156,32 @@ export namespace refreshSourceMetadata {
 }
 
 /**
- * Retrieve updated metadata for a source repository from the GitHub API, updating public/private status and default branch.
+ * Re-reads the source repository at its pinned commit and updates metadata fields to reflect current state.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} defaultBranch
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"timestamp">} [ingestedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} isPublic
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRetrieved]
- * @param {ActionParam.PrimitiveType<"string">} repoSlug
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} pinnedCommit
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} repositoryPath
+ * @param {ActionParam.PrimitiveType<"string">} [sourceLabel]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface refreshSourceMetadata extends ActionDefinition<refreshSourceMetadata.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'refreshSourceMetadata';
-    description: 'Retrieve updated metadata for a source repository from the GitHub API, updating public/private status and default branch.';
+    description: 'Re-reads the source repository at its pinned commit and updates metadata fields to reflect current state.';
     displayName: 'Refresh Source Metadata';
     modifiedEntities: {
       SourceRepository: {

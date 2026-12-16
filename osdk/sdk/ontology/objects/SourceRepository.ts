@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WorkspaceEntry } from './WorkspaceEntry.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +19,41 @@ import type {
 
 export namespace SourceRepository {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'defaultBranch'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ingestedAt'
     | 'isPublic'
-    | 'lastRetrieved'
-    | 'repoSlug'
+    | 'ontologyVerificationState'
+    | 'pinnedCommit'
+    | 'repositoryAnchorId'
+    | 'repositoryPath'
+    | 'sourceLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly hostedEntries: WorkspaceEntry.ObjectSet;
-    readonly sourcedEntries: $SingleLinkAccessor<WorkspaceEntry>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly containedEntries: WorkspaceEntry.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DefaultBranch'
+     *   display name: 'CreatedAt'
      */
-    readonly defaultBranch: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +81,45 @@ export namespace SourceRepository {
     /**
      *   property status: active
      *
+     *   display name: 'IngestedAt'
+     */
+    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'IsPublic'
      */
     readonly isPublic: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastRetrieved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastRetrieved: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RepoSlug'
+     *   display name: 'PinnedCommit'
      */
-    readonly repoSlug: $PropType['string'] | undefined;
+    readonly pinnedCommit: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryPath'
+     */
+    readonly repositoryPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceLabel'
+     */
+    readonly sourceLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -131,7 +162,7 @@ export interface SourceRepository extends $ObjectTypeDefinition {
     strictProps: SourceRepository.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SourceRepository';
-    description: 'A GitHub repository tracked as a source for workspace entries, with public/private status and default branch metadata.';
+    description: 'A remote repository or manifest entry ingested into the workspace as a sourced encyclopedia record.';
     displayName: 'Source Repository';
     icon: {
       type: 'blueprint';
@@ -140,14 +171,15 @@ export interface SourceRepository extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostedEntries: $ObjectMetadata.Link<WorkspaceEntry, true>;
-      sourcedEntries: $ObjectMetadata.Link<WorkspaceEntry, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      containedEntries: $ObjectMetadata.Link<WorkspaceEntry, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -156,15 +188,15 @@ export interface SourceRepository extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DefaultBranch'
+       *   display name: 'CreatedAt'
        */
-      defaultBranch: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,21 +224,45 @@ export interface SourceRepository extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IngestedAt'
+       */
+      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'IsPublic'
        */
       isPublic: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastRetrieved'
+       *   display name: 'OntologyVerificationState'
        */
-      lastRetrieved: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RepoSlug'
+       *   display name: 'PinnedCommit'
        */
-      repoSlug: $PropertyDef<'string', 'nullable', 'single'>;
+      pinnedCommit: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryPath'
+       */
+      repositoryPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceLabel'
+       */
+      sourceLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

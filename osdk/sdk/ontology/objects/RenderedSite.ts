@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CycleRecord } from './CycleRecord.js';
+import type { OrchestrationCycle } from './OrchestrationCycle.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +17,39 @@ import type {
 
 export namespace RenderedSite {
   export type PropertyKeys =
-    | 'buildTimestamp'
+    | 'canonicalTargetId'
+    | 'compatibilityDate'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDerived'
+    | 'ontologyVerificationState'
     | 'outputDirectory'
     | 'pageCount'
+    | 'renderedAt'
+    | 'repositoryAnchorId'
+    | 'siteName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly triggeringCycle: $SingleLinkAccessor<CycleRecord>;
+    readonly orchestrationCycle: $SingleLinkAccessor<OrchestrationCycle>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompatibilityDate'
+     */
+    readonly compatibilityDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,9 +83,9 @@ export namespace RenderedSite {
     /**
      *   property status: active
      *
-     *   display name: 'IsDerived'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isDerived: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,6 +98,24 @@ export namespace RenderedSite {
      *   display name: 'PageCount'
      */
     readonly pageCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RenderedAt'
+     */
+    readonly renderedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SiteName'
+     */
+    readonly siteName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface RenderedSite extends $ObjectTypeDefinition {
     strictProps: RenderedSite.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RenderedSite';
-    description: 'A derived static site artifact produced by the render_site script, serving the jiten corpus pages.';
+    description: 'A derived static site artifact generated from the workspace corpus by the render pipeline.';
     displayName: 'Rendered Site';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface RenderedSite extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      triggeringCycle: $ObjectMetadata.Link<CycleRecord, false>;
+      orchestrationCycle: $ObjectMetadata.Link<OrchestrationCycle, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +182,15 @@ export interface RenderedSite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompatibilityDate'
+       */
+      compatibilityDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,9 +224,9 @@ export interface RenderedSite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDerived'
+       *   display name: 'OntologyVerificationState'
        */
-      isDerived: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,6 +239,24 @@ export interface RenderedSite extends $ObjectTypeDefinition {
        *   display name: 'PageCount'
        */
       pageCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RenderedAt'
+       */
+      renderedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SiteName'
+       */
+      siteName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

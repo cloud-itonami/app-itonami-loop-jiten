@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestWorkspaceEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,29 +53,41 @@ export namespace ingestWorkspaceEntry {
       nullable: false;
       type: 'string';
     };
-    ingestTimestamp: {
-      displayName: 'IngestTimestamp';
+    isDocumented: {
+      displayName: 'IsDocumented';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    lastCycleAt: {
+      displayName: 'LastCycleAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    isAdmissible: {
-      displayName: 'IsAdmissible';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    pinnedCommit: {
-      displayName: 'PinnedCommit';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    sourcePath: {
-      displayName: 'SourcePath';
+    redLinkCount: {
+      displayName: 'RedLinkCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statementCount: {
+      displayName: 'StatementCount';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,12 +101,20 @@ export namespace ingestWorkspaceEntry {
       nullable: false;
       type: 'string';
     };
+    warningCount: {
+      displayName: 'WarningCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
   };
 
   /**
-   * Ingest a new sourced encyclopedia entry into the corpus, pinning it to a specific commit and recording the ingest timestamp.
+   * Creates a new workspace entry from a source repository, deriving all statements mechanically from the record read at ingest time.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -101,23 +127,29 @@ export namespace ingestWorkspaceEntry {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly ingestTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isDocumented: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly isAdmissible?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastCycleAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly pinnedCommit: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourcePath: ActionParam.PrimitiveType<'string'>;
+    readonly redLinkCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statementCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly warningCount?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Ingest a new sourced encyclopedia entry into the corpus, pinning it to a specific commit and recording the ingest timestamp.
+     * Creates a new workspace entry from a source repository, deriving all statements mechanically from the record read at ingest time.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestWorkspaceEntry.Params,
@@ -132,29 +164,33 @@ export namespace ingestWorkspaceEntry {
 }
 
 /**
- * Ingest a new sourced encyclopedia entry into the corpus, pinning it to a specific commit and recording the ingest timestamp.
+ * Creates a new workspace entry from a source repository, deriving all statements mechanically from the record read at ingest time.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} entryTitle
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [ingestTimestamp]
- * @param {ActionParam.PrimitiveType<"boolean">} [isAdmissible]
- * @param {ActionParam.PrimitiveType<"string">} pinnedCommit
- * @param {ActionParam.PrimitiveType<"string">} sourcePath
+ * @param {ActionParam.PrimitiveType<"boolean">} isDocumented
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastCycleAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [redLinkCount]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} statementCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"integer">} [warningCount]
  */
 export interface ingestWorkspaceEntry extends ActionDefinition<ingestWorkspaceEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestWorkspaceEntry';
-    description: 'Ingest a new sourced encyclopedia entry into the corpus, pinning it to a specific commit and recording the ingest timestamp.';
+    description: 'Creates a new workspace entry from a source repository, deriving all statements mechanically from the record read at ingest time.';
     displayName: 'Ingest Workspace Entry';
     modifiedEntities: {
       WorkspaceEntry: {

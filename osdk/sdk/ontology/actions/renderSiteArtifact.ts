@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace renderSiteArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    buildTimestamp: {
-      displayName: 'BuildTimestamp';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    compatibilityDate: {
+      displayName: 'CompatibilityDate';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     createdAt: {
@@ -47,11 +53,11 @@ export namespace renderSiteArtifact {
       nullable: false;
       type: 'string';
     };
-    isDerived: {
-      displayName: 'IsDerived';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     outputDirectory: {
       displayName: 'OutputDirectory';
@@ -62,8 +68,26 @@ export namespace renderSiteArtifact {
     pageCount: {
       displayName: 'PageCount';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
+    };
+    renderedAt: {
+      displayName: 'RenderedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    siteName: {
+      displayName: 'SiteName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +104,12 @@ export namespace renderSiteArtifact {
   };
 
   /**
-   * Trigger the render_site script to generate a new static site build from the current corpus state.
+   * Generates a static site artifact from the current workspace corpus, producing pages derived from live query results.
    */
   export interface Params {
-    readonly buildTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly compatibilityDate?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,11 +121,17 @@ export namespace renderSiteArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDerived?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly outputDirectory: ActionParam.PrimitiveType<'string'>;
 
-    readonly pageCount: ActionParam.PrimitiveType<'integer'>;
+    readonly pageCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly renderedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly siteName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace renderSiteArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger the render_site script to generate a new static site build from the current corpus state.
+     * Generates a static site artifact from the current workspace corpus, producing pages derived from live query results.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: renderSiteArtifact.Params,
@@ -124,28 +156,32 @@ export namespace renderSiteArtifact {
 }
 
 /**
- * Trigger the render_site script to generate a new static site build from the current corpus state.
+ * Generates a static site artifact from the current workspace corpus, producing pages derived from live query results.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} buildTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [compatibilityDate]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDerived]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} outputDirectory
- * @param {ActionParam.PrimitiveType<"integer">} pageCount
+ * @param {ActionParam.PrimitiveType<"integer">} [pageCount]
+ * @param {ActionParam.PrimitiveType<"timestamp">} renderedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} siteName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface renderSiteArtifact extends ActionDefinition<renderSiteArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'renderSiteArtifact';
-    description: 'Trigger the render_site script to generate a new static site build from the current corpus state.';
+    description: 'Generates a static site artifact from the current workspace corpus, producing pages derived from live query results.';
     displayName: 'Render Site Artifact';
     modifiedEntities: {
       RenderedSite: {
