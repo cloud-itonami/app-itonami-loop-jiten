@@ -1,9 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CycleRecord } from './CycleRecord.js';
-import type { LedgerStatement } from './LedgerStatement.js';
 import type { SourceRepository } from './SourceRepository.js';
+import type { CycleRecord } from './CycleRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,27 +18,35 @@ import type {
 
 export namespace WorkspaceEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'entryTitle'
     | 'executionMode'
     | 'governanceStatus'
-    | 'ingestTimestamp'
-    | 'isAdmissible'
-    | 'pinnedCommit'
-    | 'sourcePath'
+    | 'isDocumented'
+    | 'lastCycleAt'
+    | 'ontologyVerificationState'
+    | 'redLinkCount'
+    | 'repositoryAnchorId'
+    | 'statementCount'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'warningCount';
 
   export interface Links {
-    readonly hostingRepository: $SingleLinkAccessor<SourceRepository>;
-    readonly processingCycles: $SingleLinkAccessor<CycleRecord>;
-    readonly producedStatements: LedgerStatement.ObjectSet;
-    readonly sourceRepositories: SourceRepository.ObjectSet;
+    readonly cycleRecord: $SingleLinkAccessor<CycleRecord>;
+    readonly sourceRepository: $SingleLinkAccessor<SourceRepository>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,27 +86,39 @@ export namespace WorkspaceEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IngestTimestamp'
+     *   display name: 'IsDocumented'
      */
-    readonly ingestTimestamp: $PropType['timestamp'] | undefined;
+    readonly isDocumented: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsAdmissible'
+     *   display name: 'LastCycleAt'
      */
-    readonly isAdmissible: $PropType['boolean'] | undefined;
+    readonly lastCycleAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PinnedCommit'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pinnedCommit: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourcePath'
+     *   display name: 'RedLinkCount'
      */
-    readonly sourcePath: $PropType['string'] | undefined;
+    readonly redLinkCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatementCount'
+     */
+    readonly statementCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -112,6 +131,12 @@ export namespace WorkspaceEntry {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WarningCount'
+     */
+    readonly warningCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -142,7 +167,7 @@ export interface WorkspaceEntry extends $ObjectTypeDefinition {
     strictProps: WorkspaceEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorkspaceEntry';
-    description: 'A sourced encyclopedia entry ingested into the loop-jiten corpus, pinned to a specific commit and path.';
+    description: 'A single encyclopedia entry within the workspace corpus, derived from one or more source repositories.';
     displayName: 'Workspace Entry';
     icon: {
       type: 'blueprint';
@@ -151,21 +176,25 @@ export interface WorkspaceEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostingRepository: $ObjectMetadata.Link<SourceRepository, false>;
-      processingCycles: $ObjectMetadata.Link<CycleRecord, false>;
-      producedStatements: $ObjectMetadata.Link<LedgerStatement, true>;
-      sourceRepositories: $ObjectMetadata.Link<SourceRepository, true>;
+      cycleRecord: $ObjectMetadata.Link<CycleRecord, false>;
+      sourceRepository: $ObjectMetadata.Link<SourceRepository, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,27 +234,39 @@ export interface WorkspaceEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IngestTimestamp'
+       *   display name: 'IsDocumented'
        */
-      ingestTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isDocumented: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsAdmissible'
+       *   display name: 'LastCycleAt'
        */
-      isAdmissible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastCycleAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PinnedCommit'
+       *   display name: 'OntologyVerificationState'
        */
-      pinnedCommit: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourcePath'
+       *   display name: 'RedLinkCount'
        */
-      sourcePath: $PropertyDef<'string', 'nullable', 'single'>;
+      redLinkCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatementCount'
+       */
+      statementCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -238,6 +279,12 @@ export interface WorkspaceEntry extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WarningCount'
+       */
+      warningCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.WorkspaceEntry';
     status: 'ACTIVE';

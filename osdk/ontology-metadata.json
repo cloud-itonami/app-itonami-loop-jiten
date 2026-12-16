@@ -2,7 +2,7 @@
   "actionTypes": {
     "append-ledger-statement": {
       "apiName": "append-ledger-statement",
-      "description": "Append a new mechanically derived evidence statement to the append-only ledger.",
+      "description": "Appends a new evidence statement to the append-only ledger, recording what a cycle actually observed.",
       "displayName": "Append Ledger Statement",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,12 +29,12 @@
           "required": true,
           "typeClasses": []
         },
-        "derivedFrom": {
+        "derivedFromCommit": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DerivedFrom",
+          "displayName": "DerivedFromCommit",
           "required": true,
           "typeClasses": []
         },
@@ -109,31 +118,40 @@
             }
           }
         },
-        "hasRedLink": {
+        "isVerified": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "HasRedLink",
+          "displayName": "IsVerified",
           "required": false,
           "typeClasses": []
         },
-        "isDocumented": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsDocumented",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "retrievalDate": {
+        "recordedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RetrievalDate",
+          "displayName": "RecordedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "statementText": {
@@ -169,7 +187,7 @@
     },
     "ingest-workspace-entry": {
       "apiName": "ingest-workspace-entry",
-      "description": "Ingest a new sourced encyclopedia entry into the corpus, pinning it to a specific commit and recording the ingest timestamp.",
+      "description": "Creates a new workspace entry from a source repository, deriving all statements mechanically from the record read at ingest time.",
       "displayName": "Ingest Workspace Entry",
       "operations": [
         {
@@ -178,6 +196,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -276,39 +303,57 @@
             }
           }
         },
-        "ingestTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "IngestTimestamp",
-          "required": false,
-          "typeClasses": []
-        },
-        "isAdmissible": {
+        "isDocumented": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsAdmissible",
-          "required": false,
-          "typeClasses": []
-        },
-        "pinnedCommit": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PinnedCommit",
+          "displayName": "IsDocumented",
           "required": true,
           "typeClasses": []
         },
-        "sourcePath": {
+        "lastCycleAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastCycleAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourcePath",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "redLinkCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RedLinkCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statementCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "StatementCount",
           "required": true,
           "typeClasses": []
         },
@@ -329,6 +374,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "warningCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "WarningCount",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.ingest-workspace-entry",
@@ -336,7 +390,7 @@
     },
     "refresh-source-metadata": {
       "apiName": "refresh-source-metadata",
-      "description": "Retrieve updated metadata for a source repository from the GitHub API, updating public/private status and default branch.",
+      "description": "Re-reads the source repository at its pinned commit and updates metadata fields to reflect current state.",
       "displayName": "Refresh Source Metadata",
       "operations": [
         {
@@ -345,21 +399,21 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "defaultBranch": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DefaultBranch",
           "required": true,
           "typeClasses": []
         },
@@ -443,6 +497,15 @@
             }
           }
         },
+        "ingestedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "IngestedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "isPublic": {
           "dataType": {
             "type": "boolean"
@@ -452,22 +515,49 @@
           "required": true,
           "typeClasses": []
         },
-        "lastRetrieved": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastRetrieved",
-          "required": false,
-          "typeClasses": []
-        },
-        "repoSlug": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RepoSlug",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pinnedCommit": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PinnedCommit",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryPath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryPath",
+          "required": true,
+          "typeClasses": []
+        },
+        "sourceLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceLabel",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -494,7 +584,7 @@
     },
     "render-site-artifact": {
       "apiName": "render-site-artifact",
-      "description": "Trigger the render_site script to generate a new static site build from the current corpus state.",
+      "description": "Generates a static site artifact from the current workspace corpus, producing pages derived from live query results.",
       "displayName": "Render Site Artifact",
       "operations": [
         {
@@ -503,13 +593,22 @@
         }
       ],
       "parameters": {
-        "buildTimestamp": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "compatibilityDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "BuildTimestamp",
-          "required": true,
+          "displayName": "CompatibilityDate",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -601,12 +700,12 @@
             }
           }
         },
-        "isDerived": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsDerived",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -625,6 +724,33 @@
           },
           "description": "",
           "displayName": "PageCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "renderedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RenderedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "siteName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SiteName",
           "required": true,
           "typeClasses": []
         },
@@ -652,15 +778,24 @@
     },
     "run-orchestration-cycle": {
       "apiName": "run-orchestration-cycle",
-      "description": "Initiate a new loop-jiten cycle that processes workspace entries in order and produces evidence statements.",
+      "description": "Initiates a new orchestration cycle that coordinates ingestion, workspace processing, and optional site rendering.",
       "displayName": "Run Orchestration Cycle",
       "operations": [
         {
-          "objectTypeApiName": "CycleRecord",
+          "objectTypeApiName": "OrchestrationCycle",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -670,21 +805,12 @@
           "required": true,
           "typeClasses": []
         },
-        "cycleStatus": {
+        "cycleLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CycleStatus",
-          "required": true,
-          "typeClasses": []
-        },
-        "cycleTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CycleTimestamp",
+          "displayName": "CycleLabel",
           "required": true,
           "typeClasses": []
         },
@@ -704,24 +830,6 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
-          "typeClasses": []
-        },
-        "entriesProcessed": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EntriesProcessed",
-          "required": true,
-          "typeClasses": []
-        },
-        "evidenceCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EvidenceCount",
-          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -750,6 +858,15 @@
               }
             }
           }
+        },
+        "finishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "FinishedAt",
+          "required": false,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -786,6 +903,51 @@
             }
           }
         },
+        "isSuccessful": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsSuccessful",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "startedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "StartedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "triggeredBy": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TriggeredBy",
+          "required": true,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -811,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-loop-jiten under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CycleRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -933,16 +1087,25 @@
           "apiName": "processedEntries",
           "cardinality": "MANY",
           "displayName": "processedEntries",
-          "linkTypeRid": "ri.CycleRecord.cycle-processed-entries.WorkspaceEntry",
+          "linkTypeRid": "ri.CycleRecord.cycle-record-processed-entry.WorkspaceEntry",
           "objectTypeApiName": "WorkspaceEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "triggeredRenders",
+          "apiName": "producedStatements",
           "cardinality": "MANY",
-          "displayName": "triggeredRenders",
-          "linkTypeRid": "ri.CycleRecord.cycle-triggered-render.RenderedSite",
-          "objectTypeApiName": "RenderedSite",
+          "displayName": "producedStatements",
+          "linkTypeRid": "ri.CycleRecord.cycle-record-produced-statement.LedgerStatement",
+          "objectTypeApiName": "LedgerStatement",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "orchestrationCycle",
+          "cardinality": "ONE",
+          "displayName": "orchestrationCycle",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.OrchestrationCycle.orchestration-cycle-drove-cycle-record.CycleRecord",
+          "objectTypeApiName": "OrchestrationCycle",
           "status": "ACTIVE"
         }
       ],
@@ -950,7 +1113,7 @@
         "aliases": [],
         "apiName": "CycleRecord",
         "datasources": [],
-        "description": "A single execution of the loop-jiten cycle, capturing what was observed and the ordering of operations.",
+        "description": "A single execution cycle of the orchestrator, tracking what was observed and processed during one run.",
         "displayName": "Cycle Record",
         "icon": {
           "color": "#2D72D2",
@@ -960,6 +1123,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CycleRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedAt",
+            "rid": "ri.CycleRecord.completedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -972,24 +1159,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cycleStatus": {
+          "cycleSequence": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "CycleStatus",
-            "rid": "ri.CycleRecord.cycleStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "cycleTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CycleTimestamp",
-            "rid": "ri.CycleRecord.cycleTimestamp",
+            "displayName": "CycleSequence",
+            "rid": "ri.CycleRecord.cycleSequence",
             "status": {
               "type": "active"
             },
@@ -1032,18 +1207,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "evidenceCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EvidenceCount",
-            "rid": "ri.CycleRecord.evidenceCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1062,6 +1225,42 @@
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.CycleRecord.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CycleRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CycleRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "startedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "StartedAt",
+            "rid": "ri.CycleRecord.startedAt",
             "status": {
               "type": "active"
             },
@@ -1102,7 +1301,7 @@
     "LedgerStatement": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1111,12 +1310,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceEntry",
+          "apiName": "cycleRecord",
           "cardinality": "ONE",
-          "displayName": "sourceEntry",
+          "displayName": "cycleRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WorkspaceEntry.entry-produced-statements.LedgerStatement",
-          "objectTypeApiName": "WorkspaceEntry",
+          "linkTypeRid": "ri.CycleRecord.cycle-record-produced-statement.LedgerStatement",
+          "objectTypeApiName": "CycleRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1124,7 +1323,7 @@
         "aliases": [],
         "apiName": "LedgerStatement",
         "datasources": [],
-        "description": "An append-only evidence statement in the loop-jiten ledger, mechanically derived from a record read at ingest time.",
+        "description": "An append-only record of what a cycle actually observed, providing evidence of orchestrator activity.",
         "displayName": "Ledger Statement",
         "icon": {
           "color": "#2D72D2",
@@ -1134,6 +1333,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LedgerStatement.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1146,12 +1357,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "derivedFrom": {
+          "derivedFromCommit": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DerivedFrom",
-            "rid": "ri.LedgerStatement.derivedFrom",
+            "displayName": "DerivedFromCommit",
+            "rid": "ri.LedgerStatement.derivedFromCommit",
             "status": {
               "type": "active"
             },
@@ -1206,36 +1417,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hasRedLink": {
+          "isVerified": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "HasRedLink",
-            "rid": "ri.LedgerStatement.hasRedLink",
+            "displayName": "IsVerified",
+            "rid": "ri.LedgerStatement.isVerified",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDocumented": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsDocumented",
-            "rid": "ri.LedgerStatement.isDocumented",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LedgerStatement.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "retrievalDate": {
+          "recordedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RetrievalDate",
-            "rid": "ri.LedgerStatement.retrievalDate",
+            "displayName": "RecordedAt",
+            "rid": "ri.LedgerStatement.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LedgerStatement.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1285,10 +1508,10 @@
       },
       "sharedPropertyTypeMapping": {}
     },
-    "RenderedSite": {
+    "OrchestrationCycle": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1297,12 +1520,241 @@
       },
       "linkTypes": [
         {
-          "apiName": "triggeringCycle",
-          "cardinality": "ONE",
-          "displayName": "triggeringCycle",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CycleRecord.cycle-triggered-render.RenderedSite",
+          "apiName": "droveCycleRecords",
+          "cardinality": "MANY",
+          "displayName": "droveCycleRecords",
+          "linkTypeRid": "ri.OrchestrationCycle.orchestration-cycle-drove-cycle-record.CycleRecord",
           "objectTypeApiName": "CycleRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "renderedSites",
+          "cardinality": "MANY",
+          "displayName": "renderedSites",
+          "linkTypeRid": "ri.OrchestrationCycle.orchestration-cycle-rendered-site.RenderedSite",
+          "objectTypeApiName": "RenderedSite",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "OrchestrationCycle",
+        "datasources": [],
+        "description": "The top-level orchestration run that coordinates ingestion, workspace processing, and site rendering.",
+        "displayName": "Orchestration Cycle",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OrchestrationCycle.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.OrchestrationCycle.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cycleLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CycleLabel",
+            "rid": "ri.OrchestrationCycle.cycleLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.OrchestrationCycle.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.OrchestrationCycle.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.OrchestrationCycle.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "finishedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "FinishedAt",
+            "rid": "ri.OrchestrationCycle.finishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.OrchestrationCycle.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isSuccessful": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsSuccessful",
+            "rid": "ri.OrchestrationCycle.isSuccessful",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OrchestrationCycle.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OrchestrationCycle.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "startedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "StartedAt",
+            "rid": "ri.OrchestrationCycle.startedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "triggeredBy": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TriggeredBy",
+            "rid": "ri.OrchestrationCycle.triggeredBy",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.OrchestrationCycle.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.OrchestrationCycle.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.OrchestrationCycle",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "RenderedSite": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "orchestrationCycle",
+          "cardinality": "ONE",
+          "displayName": "orchestrationCycle",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.OrchestrationCycle.orchestration-cycle-rendered-site.RenderedSite",
+          "objectTypeApiName": "OrchestrationCycle",
           "status": "ACTIVE"
         }
       ],
@@ -1310,7 +1762,7 @@
         "aliases": [],
         "apiName": "RenderedSite",
         "datasources": [],
-        "description": "A derived static site artifact produced by the render_site script, serving the jiten corpus pages.",
+        "description": "A derived static site artifact generated from the workspace corpus by the render pipeline.",
         "displayName": "Rendered Site",
         "icon": {
           "color": "#2D72D2",
@@ -1320,12 +1772,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "buildTimestamp": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RenderedSite.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "compatibilityDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "BuildTimestamp",
-            "rid": "ri.RenderedSite.buildTimestamp",
+            "displayName": "CompatibilityDate",
+            "rid": "ri.RenderedSite.compatibilityDate",
             "status": {
               "type": "active"
             },
@@ -1392,12 +1856,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDerived": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsDerived",
-            "rid": "ri.RenderedSite.isDerived",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RenderedSite.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1422,6 +1886,42 @@
             },
             "displayName": "PageCount",
             "rid": "ri.RenderedSite.pageCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "renderedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RenderedAt",
+            "rid": "ri.RenderedSite.renderedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RenderedSite.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "siteName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SiteName",
+            "rid": "ri.RenderedSite.siteName",
             "status": {
               "type": "active"
             },
@@ -1462,7 +1962,7 @@
     "SourceRepository": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1471,20 +1971,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourcedEntries",
-          "cardinality": "ONE",
-          "displayName": "sourcedEntries",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WorkspaceEntry.entry-sourced-from-repo.SourceRepository",
+          "apiName": "containedEntries",
+          "cardinality": "MANY",
+          "displayName": "containedEntries",
+          "linkTypeRid": "ri.SourceRepository.source-repository-contains-entry.WorkspaceEntry",
           "objectTypeApiName": "WorkspaceEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "hostedEntries",
-          "cardinality": "MANY",
-          "displayName": "hostedEntries",
-          "linkTypeRid": "ri.SourceRepository.repo-hosted-entries.WorkspaceEntry",
-          "objectTypeApiName": "WorkspaceEntry",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.loop-jiten-orchestrator-to-repository-anchor.SourceRepository",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.loop-jiten-orchestrator-to-canonical-parent.SourceRepository",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1492,7 +2001,7 @@
         "aliases": [],
         "apiName": "SourceRepository",
         "datasources": [],
-        "description": "A GitHub repository tracked as a source for workspace entries, with public/private status and default branch metadata.",
+        "description": "A remote repository or manifest entry ingested into the workspace as a sourced encyclopedia record.",
         "displayName": "Source Repository",
         "icon": {
           "color": "#2D72D2",
@@ -1502,24 +2011,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.SourceRepository.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SourceRepository.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "defaultBranch": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DefaultBranch",
-            "rid": "ri.SourceRepository.defaultBranch",
+            "displayName": "CreatedAt",
+            "rid": "ri.SourceRepository.createdAt",
             "status": {
               "type": "active"
             },
@@ -1574,6 +2083,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ingestedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "IngestedAt",
+            "rid": "ri.SourceRepository.ingestedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "isPublic": {
             "dataType": {
               "type": "boolean"
@@ -1586,24 +2107,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastRetrieved": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastRetrieved",
-            "rid": "ri.SourceRepository.lastRetrieved",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SourceRepository.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "repoSlug": {
+          "pinnedCommit": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RepoSlug",
-            "rid": "ri.SourceRepository.repoSlug",
+            "displayName": "PinnedCommit",
+            "rid": "ri.SourceRepository.pinnedCommit",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SourceRepository.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryPath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryPath",
+            "rid": "ri.SourceRepository.repositoryPath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceLabel",
+            "rid": "ri.SourceRepository.sourceLabel",
             "status": {
               "type": "active"
             },
@@ -1644,7 +2201,7 @@
     "WorkspaceEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1653,37 +2210,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "processingCycles",
+          "apiName": "sourceRepository",
           "cardinality": "ONE",
-          "displayName": "processingCycles",
+          "displayName": "sourceRepository",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CycleRecord.cycle-processed-entries.WorkspaceEntry",
+          "linkTypeRid": "ri.SourceRepository.source-repository-contains-entry.WorkspaceEntry",
+          "objectTypeApiName": "SourceRepository",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "cycleRecord",
+          "cardinality": "ONE",
+          "displayName": "cycleRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CycleRecord.cycle-record-processed-entry.WorkspaceEntry",
           "objectTypeApiName": "CycleRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "producedStatements",
-          "cardinality": "MANY",
-          "displayName": "producedStatements",
-          "linkTypeRid": "ri.WorkspaceEntry.entry-produced-statements.LedgerStatement",
-          "objectTypeApiName": "LedgerStatement",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "sourceRepositories",
-          "cardinality": "MANY",
-          "displayName": "sourceRepositories",
-          "linkTypeRid": "ri.WorkspaceEntry.entry-sourced-from-repo.SourceRepository",
-          "objectTypeApiName": "SourceRepository",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "hostingRepository",
-          "cardinality": "ONE",
-          "displayName": "hostingRepository",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SourceRepository.repo-hosted-entries.WorkspaceEntry",
-          "objectTypeApiName": "SourceRepository",
           "status": "ACTIVE"
         }
       ],
@@ -1691,7 +2232,7 @@
         "aliases": [],
         "apiName": "WorkspaceEntry",
         "datasources": [],
-        "description": "A sourced encyclopedia entry ingested into the loop-jiten corpus, pinned to a specific commit and path.",
+        "description": "A single encyclopedia entry within the workspace corpus, derived from one or more source repositories.",
         "displayName": "Workspace Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1701,6 +2242,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WorkspaceEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1773,48 +2326,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ingestTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "IngestTimestamp",
-            "rid": "ri.WorkspaceEntry.ingestTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isAdmissible": {
+          "isDocumented": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsAdmissible",
-            "rid": "ri.WorkspaceEntry.isAdmissible",
+            "displayName": "IsDocumented",
+            "rid": "ri.WorkspaceEntry.isDocumented",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pinnedCommit": {
+          "lastCycleAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "PinnedCommit",
-            "rid": "ri.WorkspaceEntry.pinnedCommit",
+            "displayName": "LastCycleAt",
+            "rid": "ri.WorkspaceEntry.lastCycleAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourcePath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourcePath",
-            "rid": "ri.WorkspaceEntry.sourcePath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WorkspaceEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "redLinkCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RedLinkCount",
+            "rid": "ri.WorkspaceEntry.redLinkCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WorkspaceEntry.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statementCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "StatementCount",
+            "rid": "ri.WorkspaceEntry.statementCount",
             "status": {
               "type": "active"
             },
@@ -1844,6 +2421,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "warningCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "WarningCount",
+            "rid": "ri.WorkspaceEntry.warningCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.WorkspaceEntry",
@@ -1851,54 +2440,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "loopJitenOrchestratorGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "loopJitenOrchestratorGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.loop-jiten-orchestrator-to-repository-anchor.SourceRepository",
+          "objectTypeApiName": "SourceRepository",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "loopJitenOrchestratorDomainItems",
+          "cardinality": "MANY",
+          "displayName": "loopJitenOrchestratorDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.loop-jiten-orchestrator-to-canonical-parent.SourceRepository",
+          "objectTypeApiName": "SourceRepository",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiLoopJiten",
-    "description": "Ontology for the append-only cycle orchestrator that ingests sourced encyclopedia entries, runs ordered cycles, and maintains an evidence ledger without recomputing scoring truth.",
-    "displayName": "Loop-Jiten Continuous Orchestrator",
+    "description": "Governed ontology for the continuous orchestrator that ingests sourced encyclopedia entries, runs cycles over them, and maintains an append-only evidence ledger.",
+    "displayName": "Loop-Jiten Orchestrator Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-loop-jiten-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

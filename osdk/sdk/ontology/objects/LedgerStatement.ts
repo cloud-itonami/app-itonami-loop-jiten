@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkspaceEntry } from './WorkspaceEntry.js';
+import type { CycleRecord } from './CycleRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,32 @@ import type {
 
 export namespace LedgerStatement {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'derivedFrom'
+    | 'derivedFromCommit'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasRedLink'
-    | 'isDocumented'
-    | 'retrievalDate'
+    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'statementText'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceEntry: $SingleLinkAccessor<WorkspaceEntry>;
+    readonly cycleRecord: $SingleLinkAccessor<CycleRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,9 +52,9 @@ export namespace LedgerStatement {
     /**
      *   property status: active
      *
-     *   display name: 'DerivedFrom'
+     *   display name: 'DerivedFromCommit'
      */
-    readonly derivedFrom: $PropType['string'] | undefined;
+    readonly derivedFromCommit: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +82,27 @@ export namespace LedgerStatement {
     /**
      *   property status: active
      *
-     *   display name: 'HasRedLink'
+     *   display name: 'IsVerified'
      */
-    readonly hasRedLink: $PropType['boolean'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsDocumented'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isDocumented: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetrievalDate'
+     *   display name: 'RecordedAt'
      */
-    readonly retrievalDate: $PropType['timestamp'] | undefined;
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface LedgerStatement extends $ObjectTypeDefinition {
     strictProps: LedgerStatement.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LedgerStatement';
-    description: 'An append-only evidence statement in the loop-jiten ledger, mechanically derived from a record read at ingest time.';
+    description: 'An append-only record of what a cycle actually observed, providing evidence of orchestrator activity.';
     displayName: 'Ledger Statement';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface LedgerStatement extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceEntry: $ObjectMetadata.Link<WorkspaceEntry, false>;
+      cycleRecord: $ObjectMetadata.Link<CycleRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,9 +187,9 @@ export interface LedgerStatement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DerivedFrom'
+       *   display name: 'DerivedFromCommit'
        */
-      derivedFrom: $PropertyDef<'string', 'nullable', 'single'>;
+      derivedFromCommit: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +217,27 @@ export interface LedgerStatement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasRedLink'
+       *   display name: 'IsVerified'
        */
-      hasRedLink: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsDocumented'
+       *   display name: 'OntologyVerificationState'
        */
-      isDocumented: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetrievalDate'
+       *   display name: 'RecordedAt'
        */
-      retrievalDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

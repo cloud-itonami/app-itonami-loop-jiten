@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,146 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-loop-jiten under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
+
+export const objSourceRepository = defineObject({
+  apiName: "SourceRepository",
+  displayName: "Source Repository",
+  pluralDisplayName: "Source Repositorys",
+  description: "A remote repository or manifest entry ingested into the workspace as a sourced encyclopedia record.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    repositoryPath: str(),
+    pinnedCommit: str(),
+    isPublic: bool(),
+    ingestedAt: ts(),
+    sourceLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
 
 export const objWorkspaceEntry = defineObject({
   apiName: "WorkspaceEntry",
   displayName: "Workspace Entry",
   pluralDisplayName: "Workspace Entrys",
-  description: "A sourced encyclopedia entry ingested into the loop-jiten corpus, pinned to a specific commit and path.",
+  description: "A single encyclopedia entry within the workspace corpus, derived from one or more source repositories.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     entryTitle: str(),
-    sourcePath: str(),
-    pinnedCommit: str(),
-    ingestTimestamp: ts(),
-    isAdmissible: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    statementCount: int(),
+    isDocumented: bool(),
+    redLinkCount: int(),
+    warningCount: int(),
+    lastCycleAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,20 +183,23 @@ export const objCycleRecord = defineObject({
   apiName: "CycleRecord",
   displayName: "Cycle Record",
   pluralDisplayName: "Cycle Records",
-  description: "A single execution of the loop-jiten cycle, capturing what was observed and the ordering of operations.",
+  description: "A single execution cycle of the orchestrator, tracking what was observed and processed during one run.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    cycleTimestamp: ts(),
+    cycleSequence: int(),
+    startedAt: ts(),
+    completedAt: ts(),
     entriesProcessed: int(),
-    cycleStatus: str(),
-    evidenceCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,44 +209,23 @@ export const objLedgerStatement = defineObject({
   apiName: "LedgerStatement",
   displayName: "Ledger Statement",
   pluralDisplayName: "Ledger Statements",
-  description: "An append-only evidence statement in the loop-jiten ledger, mechanically derived from a record read at ingest time.",
+  description: "An append-only record of what a cycle actually observed, providing evidence of orchestrator activity.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     statementText: str(),
-    derivedFrom: str(),
-    retrievalDate: ts(),
-    isDocumented: bool(),
-    hasRedLink: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSourceRepository = defineObject({
-  apiName: "SourceRepository",
-  displayName: "Source Repository",
-  pluralDisplayName: "Source Repositorys",
-  description: "A GitHub repository tracked as a source for workspace entries, with public/private status and default branch metadata.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    repoSlug: str(),
-    isPublic: bool(),
-    defaultBranch: str(),
-    lastRetrieved: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    derivedFromCommit: str(),
+    recordedAt: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -178,27 +235,81 @@ export const objRenderedSite = defineObject({
   apiName: "RenderedSite",
   displayName: "Rendered Site",
   pluralDisplayName: "Rendered Sites",
-  description: "A derived static site artifact produced by the render_site script, serving the jiten corpus pages.",
+  description: "A derived static site artifact generated from the workspace corpus by the render pipeline.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    buildTimestamp: ts(),
+    siteName: str(),
     outputDirectory: str(),
+    renderedAt: ts(),
     pageCount: int(),
-    isDerived: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    compatibilityDate: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCycleProcessedEntries = defineLink({
-  apiName: "cycleProcessedEntries",
+export const objOrchestrationCycle = defineObject({
+  apiName: "OrchestrationCycle",
+  displayName: "Orchestration Cycle",
+  pluralDisplayName: "Orchestration Cycles",
+  description: "The top-level orchestration run that coordinates ingestion, workspace processing, and site rendering.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    cycleLabel: str(),
+    triggeredBy: str(),
+    startedAt: ts(),
+    finishedAt: ts(),
+    isSuccessful: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkSourceRepositoryContainsEntry = defineLink({
+  apiName: "sourceRepositoryContainsEntry",
+  one: {
+    object: objSourceRepository,
+    metadata: {
+      apiName: "containedEntries",
+      displayName: "containedEntries",
+      pluralDisplayName: "containedEntries",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkspaceEntry,
+    metadata: {
+      apiName: "sourceRepository",
+      displayName: "sourceRepository",
+      pluralDisplayName: "sourceRepository",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCycleRecordProcessedEntry = defineLink({
+  apiName: "cycleRecordProcessedEntry",
   one: {
     object: objCycleRecord,
     metadata: {
@@ -211,19 +322,19 @@ export const linkCycleProcessedEntries = defineLink({
   toMany: {
     object: objWorkspaceEntry,
     metadata: {
-      apiName: "processingCycles",
-      displayName: "processingCycles",
-      pluralDisplayName: "processingCycles",
+      apiName: "cycleRecord",
+      displayName: "cycleRecord",
+      pluralDisplayName: "cycleRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEntryProducedStatements = defineLink({
-  apiName: "entryProducedStatements",
+export const linkCycleRecordProducedStatement = defineLink({
+  apiName: "cycleRecordProducedStatement",
   one: {
-    object: objWorkspaceEntry,
+    object: objCycleRecord,
     metadata: {
       apiName: "producedStatements",
       displayName: "producedStatements",
@@ -234,114 +345,118 @@ export const linkEntryProducedStatements = defineLink({
   toMany: {
     object: objLedgerStatement,
     metadata: {
-      apiName: "sourceEntry",
-      displayName: "sourceEntry",
-      pluralDisplayName: "sourceEntry",
+      apiName: "cycleRecord",
+      displayName: "cycleRecord",
+      pluralDisplayName: "cycleRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEntrySourcedFromRepo = defineLink({
-  apiName: "entrySourcedFromRepo",
+export const linkOrchestrationCycleDroveCycleRecord = defineLink({
+  apiName: "orchestrationCycleDroveCycleRecord",
   one: {
-    object: objWorkspaceEntry,
+    object: objOrchestrationCycle,
     metadata: {
-      apiName: "sourceRepositories",
-      displayName: "sourceRepositories",
-      pluralDisplayName: "sourceRepositories",
+      apiName: "droveCycleRecords",
+      displayName: "droveCycleRecords",
+      pluralDisplayName: "droveCycleRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSourceRepository,
+    object: objCycleRecord,
     metadata: {
-      apiName: "sourcedEntries",
-      displayName: "sourcedEntries",
-      pluralDisplayName: "sourcedEntries",
+      apiName: "orchestrationCycle",
+      displayName: "orchestrationCycle",
+      pluralDisplayName: "orchestrationCycle",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCycleTriggeredRender = defineLink({
-  apiName: "cycleTriggeredRender",
+export const linkOrchestrationCycleRenderedSite = defineLink({
+  apiName: "orchestrationCycleRenderedSite",
   one: {
-    object: objCycleRecord,
+    object: objOrchestrationCycle,
     metadata: {
-      apiName: "triggeredRenders",
-      displayName: "triggeredRenders",
-      pluralDisplayName: "triggeredRenders",
+      apiName: "renderedSites",
+      displayName: "renderedSites",
+      pluralDisplayName: "renderedSites",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objRenderedSite,
     metadata: {
-      apiName: "triggeringCycle",
-      displayName: "triggeringCycle",
-      pluralDisplayName: "triggeringCycle",
+      apiName: "orchestrationCycle",
+      displayName: "orchestrationCycle",
+      pluralDisplayName: "orchestrationCycle",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRepoHostedEntries = defineLink({
-  apiName: "repoHostedEntries",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "loopJitenOrchestratorToRepositoryAnchor",
   one: {
-    object: objSourceRepository,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "hostedEntries",
-      displayName: "hostedEntries",
-      pluralDisplayName: "hostedEntries",
+      apiName: "loopJitenOrchestratorGovernedRecords",
+      displayName: "loopJitenOrchestratorGovernedRecords",
+      pluralDisplayName: "loopJitenOrchestratorGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objWorkspaceEntry,
+    object: objSourceRepository,
     metadata: {
-      apiName: "hostingRepository",
-      displayName: "hostingRepository",
-      pluralDisplayName: "hostingRepository",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "loopJitenOrchestratorToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "loopJitenOrchestratorDomainItems",
+      displayName: "loopJitenOrchestratorDomainItems",
+      pluralDisplayName: "loopJitenOrchestratorDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSourceRepository,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionIngestWorkspaceEntry = defineCreateObjectAction({
   objectType: objWorkspaceEntry,
   apiName: "ingest-workspace-entry",
   displayName: "Ingest Workspace Entry",
-  description: "Ingest a new sourced encyclopedia entry into the corpus, pinning it to a specific commit and recording the ingest timestamp.",
+  description: "Creates a new workspace entry from a source repository, deriving all statements mechanically from the record read at ingest time.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     entryTitle: reqStr(),
-    sourcePath: reqStr(),
-    pinnedCommit: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRunOrchestrationCycle = defineCreateObjectAction({
-  objectType: objCycleRecord,
-  apiName: "run-orchestration-cycle",
-  displayName: "Run Orchestration Cycle",
-  description: "Initiate a new loop-jiten cycle that processes workspace entries in order and produces evidence statements.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    cycleTimestamp: reqTs(),
-    entriesProcessed: reqInt(),
-    cycleStatus: reqStr(),
+    statementCount: reqInt(),
+    isDocumented: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -354,13 +469,13 @@ export const actionAppendLedgerStatement = defineCreateObjectAction({
   objectType: objLedgerStatement,
   apiName: "append-ledger-statement",
   displayName: "Append Ledger Statement",
-  description: "Append a new mechanically derived evidence statement to the append-only ledger.",
+  description: "Appends a new evidence statement to the append-only ledger, recording what a cycle actually observed.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     statementText: reqStr(),
-    derivedFrom: reqStr(),
-    retrievalDate: reqTs(),
+    derivedFromCommit: reqStr(),
+    recordedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -369,17 +484,17 @@ export const actionAppendLedgerStatement = defineCreateObjectAction({
   },
 });
 
-export const actionRefreshSourceMetadata = defineCreateObjectAction({
-  objectType: objSourceRepository,
-  apiName: "refresh-source-metadata",
-  displayName: "Refresh Source Metadata",
-  description: "Retrieve updated metadata for a source repository from the GitHub API, updating public/private status and default branch.",
+export const actionRunOrchestrationCycle = defineCreateObjectAction({
+  objectType: objOrchestrationCycle,
+  apiName: "run-orchestration-cycle",
+  displayName: "Run Orchestration Cycle",
+  description: "Initiates a new orchestration cycle that coordinates ingestion, workspace processing, and optional site rendering.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    repoSlug: reqStr(),
-    isPublic: reqBool(),
-    defaultBranch: reqStr(),
+    cycleLabel: reqStr(),
+    triggeredBy: reqStr(),
+    startedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -392,13 +507,32 @@ export const actionRenderSiteArtifact = defineCreateObjectAction({
   objectType: objRenderedSite,
   apiName: "render-site-artifact",
   displayName: "Render Site Artifact",
-  description: "Trigger the render_site script to generate a new static site build from the current corpus state.",
+  description: "Generates a static site artifact from the current workspace corpus, producing pages derived from live query results.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    buildTimestamp: reqTs(),
+    siteName: reqStr(),
     outputDirectory: reqStr(),
-    pageCount: reqInt(),
+    renderedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRefreshSourceMetadata = defineCreateObjectAction({
+  objectType: objSourceRepository,
+  apiName: "refresh-source-metadata",
+  displayName: "Refresh Source Metadata",
+  description: "Re-reads the source repository at its pinned commit and updates metadata fields to reflect current state.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    repositoryPath: reqStr(),
+    pinnedCommit: reqStr(),
+    isPublic: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
